@@ -50,10 +50,12 @@ module AXI_LITE_LED (
     reg s_axi_araddr;
     reg s_axi_rvalid;
     reg s_axi_rresp;
+    reg s_axi_rdata;
 
     reg aw_en;
     reg reg_wren;
     reg reg_rden;
+    reg [31:0] reg_data_out;
 
 
 
@@ -65,6 +67,7 @@ module AXI_LITE_LED (
     assign s_axi_ARREADY = s_axi_arready;
     assign s_axi_RVALID = s_axi_rvalid;
     assign s_axi_RRESP = s_axi_rresp;
+    assign s_axi_RDATA = s_axi_rdata;
 
 
 
@@ -251,7 +254,43 @@ module AXI_LITE_LED (
 
     assign reg_rden = s_axi_arready && s_axi_ARVALID && ~s_axi_rvalid; //enable to writing data to PS
 
-    
+    always @(*) //latch data from register
+    begin
+        case (s_axi_araddr[3:2])
+            2'b00:
+                begin
+                    reg_data_out <= reg0;
+                end
+            2'b01:
+                begin
+                    reg_data_out <= reg1;
+                end
+            2'b10:
+                begin
+                    reg_data_out <= reg2;
+                end
+            2'b11:
+                begin
+                    reg_data_out <= reg3;
+                end
+        endcase
+    end
+
+    always @(posedge s_axi_clk) //transfer the reg_data_out in the register to the rdata
+        begin
+            if(!s_axi_aresetn)
+                begin
+                    s_axi_rdata <= 0
+                end
+            else 
+                begin
+                    if(reg_rden)
+                        begin
+                            s_axi_rdata <= reg_data_out;
+                        end
+                end
+
+        end
 
 
 
