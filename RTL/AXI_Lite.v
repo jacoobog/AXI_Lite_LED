@@ -11,7 +11,7 @@ module AXI_LITE_LED (
     input wire s_axi_BREADY,//write response ready
 
 //read input
-    input wire s_axi_ARADDR,//read address
+    input wire [31:0] s_axi_ARADDR,//read address
     input wire s_axi_ARVALID,//read address valid
     input wire s_axi_RREADY, //read response ready
 
@@ -46,6 +46,8 @@ module AXI_LITE_LED (
     reg s_axi_bvalid;
     reg s_axi_wready;
     reg s_axi_bresp;
+    reg s_axi_arready;
+    reg s_axi_araddr;
 
     reg aw_en;
     reg reg_wren;
@@ -56,6 +58,7 @@ module AXI_LITE_LED (
     assign s_axi_bvalid = s_axi_BVALID;
     assign s_axi_wready = s_axi_WREADY;
     assign s_axi_bresp = s_axi_BRESP;
+    assign s_axi_arready = s_axi_ARREADY;
 
 
 
@@ -189,6 +192,30 @@ module AXI_LITE_LED (
                             begin
                                 s_axi_bvalid <= 0;
                             end
+                    end
+            end
+
+    end
+
+
+
+    always @(posedge s_axi_clk) //read address ready signel
+    begin
+        if(!s_axi_aresetn)
+            begin
+                s_axi_arready <= 0;
+                s_axi_araddr <= 0;
+            end
+        else
+            begin
+                if(~s_axi_arready && s_axi_ARVALID)
+                    begin
+                        s_axi_arready <= 1;
+                        s_axi_araddr <= s_axi_ARADDR;
+                    end
+                else 
+                    begin
+                        s_axi_arready <= 0;
                     end
             end
 
