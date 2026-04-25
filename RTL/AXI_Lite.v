@@ -45,6 +45,7 @@ module AXI_LITE_LED (
     reg axi_awready;
     reg s_axi_bvalid;
     reg s_axi_wready;
+    reg s_axi_bresp;
 
     reg aw_en;
     reg reg_wren;
@@ -54,6 +55,8 @@ module AXI_LITE_LED (
     assign axi_awready = s_axi_AWREADY;
     assign s_axi_bvalid = s_axi_BVALID;
     assign s_axi_wready = s_axi_WREADY;
+    assign s_axi_bresp = s_axi_BRESP;
+
 
 
 
@@ -138,19 +141,19 @@ module AXI_LITE_LED (
                                 for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
                                     if(s_axi_WSTRB[byte_index] == 1)
                                         begin
-                                            reg1[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                            reg1[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg1[byte_index*8 + 7 : byte_index*8]
                                         end
                             2'b10:
                                 for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
                                     if(s_axi_WSTRB[byte_index] == 1)
                                         begin
-                                            reg2[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                            reg2[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg2[byte_index*8 + 7 : byte_index*8]
                                         end
                             2'b11:
                                 for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
                                     if(s_axi_WSTRB[byte_index] == 1)
                                         begin
-                                            reg3[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                            reg3[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg3[byte_index*8 + 7 : byte_index*8]
                                         end
                             default: 
                                 begin
@@ -162,7 +165,34 @@ module AXI_LITE_LED (
                         endcase
                     end
             end
-    end 
+    end
+
+
+
+    always @(posedge s_axi_clk) //write response signal
+    begin
+        if(!s_axi_aresetn)
+            begin
+                s_axi_bvalid <= 0;
+                s_axi_bresp <= 2'b0;
+            end
+        else
+            begin
+                if(~s_axi_bvalid && axi_awready && s_axi_AWVALID && s_axi_wready && s_axi_WVALID)
+                    begin
+                        s_axi_bvalid <= 1;
+                        s_axi_bresp <= 2'b0;
+                    end
+                else
+                    begin
+                        if(s_axi_bvalid && s_axi_BREADY) //handshake end
+                            begin
+                                s_axi_bvalid <= 0;
+                            end
+                    end
+            end
+
+    end
 
 
 
