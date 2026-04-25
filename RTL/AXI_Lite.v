@@ -48,17 +48,23 @@ module AXI_LITE_LED (
     reg s_axi_bresp;
     reg s_axi_arready;
     reg s_axi_araddr;
+    reg s_axi_rvalid;
+    reg s_axi_rresp;
 
     reg aw_en;
     reg reg_wren;
+    reg reg_rden;
+
 
 
 //connect internal signals
-    assign axi_awready = s_axi_AWREADY;
-    assign s_axi_bvalid = s_axi_BVALID;
-    assign s_axi_wready = s_axi_WREADY;
-    assign s_axi_bresp = s_axi_BRESP;
-    assign s_axi_arready = s_axi_ARREADY;
+    assign s_axi_AWREADY = axi_awready;
+    assign s_axi_BVALID = s_axi_bvalid;
+    assign s_axi_WREADY = s_axi_wready;
+    assign s_axi_BRESP = s_axi_bresp;
+    assign s_axi_ARREADY = s_axi_arready;
+    assign s_axi_RVALID = s_axi_rvalid;
+    assign s_axi_RRESP = s_axi_rresp;
 
 
 
@@ -220,6 +226,32 @@ module AXI_LITE_LED (
             end
 
     end
+
+    always @(posedge s_axi_clk) //read data/response signel
+    begin
+        if(!s_axi_aresetn)
+            begin
+                s_axi_rvalid <= 0;
+                s_axi_rresp <= 2'b0;
+            end
+        else
+            begin
+                if(s_axi_arready && s_axi_ARVALID && ~s_axi_rvalid)
+                    begin
+                        s_axi_rvalid <= 1;
+                        s_axi_rresp <= 2'b0;
+                    end
+                else if(s_axi_rvalid && s_axi_RREADY)
+                    begin
+                        s_axi_rvalid <= 0;
+                    end
+            end
+    end
+
+
+    assign reg_rden = s_axi_arready && s_axi_ARVALID && ~s_axi_rvalid; //enable to writing data to PS
+
+    
 
 
 
