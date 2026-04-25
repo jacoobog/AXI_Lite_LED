@@ -31,11 +31,14 @@ module AXI_LITE_LED (
     output reg [3:0] led;
 );
     
+    integer	 byte_index;
+
+
 //3 regusters
-    reg [31:0]	slv_reg0;
-	reg [31:0]	slv_reg1;
-	reg [31:0]	slv_reg2;
-	reg [31:0]	slv_reg3;
+    reg [31:0]	reg0;
+	reg [31:0]	reg1;
+	reg [31:0]	reg2;
+	reg [31:0]	reg3;
 
 //internal signals
     reg [31:0] axi_awaddr;
@@ -44,6 +47,7 @@ module AXI_LITE_LED (
     reg s_axi_wready;
 
     reg aw_en;
+    reg reg_wren;
 
 
 //connect internal signals
@@ -107,7 +111,58 @@ module AXI_LITE_LED (
             s_axi_wready <= 0;
     end
 
+    assign reg_wren = (axi_awready && s_axi_wready && s_axi_AWVALID && s_axi_WVALID); //enable to writing data to register
 
+
+    always @(posedge s_axi_clk) //write data to register
+    begin
+        if(!s_axi_aresetn)
+            begin
+                reg0 <= 0;
+                reg1 <= 0;
+                reg2 <= 0;
+                reg3 <= 0;
+            end
+        else
+            begin
+                if(reg_wren)
+                    begin
+                        case(axi_awaddr[3:2])
+                            2'b00:
+                                for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
+                                    if(s_axi_WSTRB[byte_index] == 1)
+                                        begin
+                                            reg0[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                        end
+                            2'b01:
+                                for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
+                                    if(s_axi_WSTRB[byte_index] == 1)
+                                        begin
+                                            reg1[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                        end
+                            2'b10:
+                                for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
+                                    if(s_axi_WSTRB[byte_index] == 1)
+                                        begin
+                                            reg2[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                        end
+                            2'b11:
+                                for(byte_index = 0; byte_index <= 4 - 1; byte_index = byte_index + 1)
+                                    if(s_axi_WSTRB[byte_index] == 1)
+                                        begin
+                                            reg3[(byte_index*8) +: 8] <= s_axi_WDATA[(byte_index*8) +: 8]; //reg0[byte_index*8 + 7 : byte_index*8]
+                                        end
+                            default: 
+                                begin
+                                    reg0 <= reg0;
+                                    reg1 <= reg1;
+                                    reg2 <= reg2;
+                                    reg3 <= reg3;
+                                end
+                        endcase
+                    end
+            end
+    end 
 
 
 
