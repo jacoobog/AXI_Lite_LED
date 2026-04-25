@@ -16,25 +16,25 @@ module AXI_LITE_LED (
     input wire s_axi_RREADY, //read response ready
 
 //write output
-    output reg s_axi_AWREADY,//write address ready
-    output reg s_axi_WREADY,//write data ready
-    output reg s_axi_BVALID,//write response valids
-    output reg [1:0] s_axi_BRESP,//write response (three types)
+    output wire s_axi_AWREADY,//write address ready
+    output wire s_axi_WREADY,//write data ready
+    output wire s_axi_BVALID,//write response valids
+    output wire [1:0] s_axi_BRESP,//write response (three types)
 
 //read output
-    output reg s_axi_ARREADY,//read address ready
-    output reg s_axi_RVALID,//read response valid
-    output reg [31:0] s_axi_RDATA,//read response data
-    output reg [1:0] s_axi_RRESP//read response (three types)
+    output wire s_axi_ARREADY,//read address ready
+    output wire s_axi_RVALID,//read response valid
+    output wire [31:0] s_axi_RDATA,//read response data
+    output wire [1:0] s_axi_RRESP,//read response (three types)   
 
 //LED output
-    output reg [3:0] led;
+    output wire [3:0] led
 );
     
     integer	 byte_index;
 
 
-//3 regusters
+//4 registers
     reg [31:0]	reg0;
 	reg [31:0]	reg1;
 	reg [31:0]	reg2;
@@ -45,16 +45,16 @@ module AXI_LITE_LED (
     reg axi_awready;
     reg s_axi_bvalid;
     reg s_axi_wready;
-    reg s_axi_bresp;
+    reg [1:0] s_axi_bresp;
     reg s_axi_arready;
-    reg s_axi_araddr;
+    reg [31:0] s_axi_araddr;
     reg s_axi_rvalid;
-    reg s_axi_rresp;
-    reg s_axi_rdata;
+    reg [1:0] s_axi_rresp;
+    reg [31:0] s_axi_rdata;
 
     reg aw_en;
-    reg reg_wren;
-    reg reg_rden;
+    wire reg_wren;
+    wire reg_rden;
     reg [31:0] reg_data_out;
 
 
@@ -273,6 +273,10 @@ module AXI_LITE_LED (
                 begin
                     reg_data_out <= reg3;
                 end
+            default:
+                begin
+                    reg_data_out <= reg_data_out;
+                end
         endcase
     end
 
@@ -280,7 +284,7 @@ module AXI_LITE_LED (
         begin
             if(!s_axi_aresetn)
                 begin
-                    s_axi_rdata <= 0
+                    s_axi_rdata <= 0;
                 end
             else 
                 begin
@@ -292,6 +296,11 @@ module AXI_LITE_LED (
 
         end
 
+
+    assign led[0] = reg0[0];
+    assign led[1] = reg0[1];
+    assign led[2] = reg0[2];
+    assign led[3] = reg0[3];
 
 
 
