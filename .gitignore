@@ -1,0 +1,21 @@
+# Ignore everything by default.
+*
+
+# Keep Git able to traverse directories.
+!*/
+
+# Keep only the root ignore file tracked.
+!/.gitignore
+
+# HDL sources written by hand.
+!RTL/*.v
+!RTL/**/*.v
+!TB/*.v
+!TB/**/*.v
+
+# C application sources written by hand.
+!AXI_Lite_LED_Vitis/app_component/src/**/*.c
+
+# Local/editor and generated caches under otherwise allowed paths.
+**/.cache/
+**/compile_commands.json
