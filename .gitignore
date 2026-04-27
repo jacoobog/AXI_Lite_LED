@@ -6,6 +6,7 @@
 
 # Keep only the root ignore file tracked.
 !/.gitignore
+!/README.md
 
 # HDL sources written by hand.
 !RTL/*.v
